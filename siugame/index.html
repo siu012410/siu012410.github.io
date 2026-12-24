@@ -275,7 +275,7 @@ const spikeG=new T.ConeGeometry(.14,.45,6),shieldM=new T.InstancedMesh(merge([[b
 shieldM.frustumCulled=false;shieldM.castShadow=true;shieldM.count=0;scene.add(shieldM);
 /* ---------- 게임 규칙 ---------- */
 const WP=[{n:'권총',r:4,d:1,c:'#ffd75e'},{n:'소총',r:6,d:1,c:'#7fd4ff'},{n:'기관총',r:9,d:1.1,c:'#ffa03c'},{n:'레이저',r:10,d:1.7,c:'#5ff5ff'},{n:'플라즈마',r:11,d:2.8,c:'#ff7be0'}];
-let BH=8,D0=1.65,GROW=1.11,ESP=1.2,CNT=1.4,RANGE=29,G1=1.7,G2=3,G3=.95,TE1=.9;const SCROLL=6,FAR=-58,EFF=2.1,HW=4.9;
+let BH=8,D0=1.4,GROW=1.09,ESP=1.1,CNT=1.25,RANGE=29,G1=1.7,G2=3,G3=.95,TE1=.9;const SCROLL=6,FAR=-58,EFF=2.1,HW=4.9;
 const UP=[{n:'시작 병사',f:l=>1+l+'명'},{n:'화력',f:l=>'+'+l*15+'%'},{n:'연사',f:l=>'+'+l*8+'%'},{n:'코인 획득',f:l=>'+'+l*10+'%'}],cost=l=>Math.round(40*Math.pow(1.3,l));
 const FEAT=[{k:'slide',n:'움직이는 게이트'},{k:'rush',n:'돌격대 습격!'},{k:'saw',n:'가시 통나무 다리'},{k:'shield',n:'방패 부대'},{k:'air',n:'공습 경보!'},{k:'fork',n:'갈림길'},{k:'giant',n:'거인 행진'},{k:'tnt',n:'폭탄 창고'}];
 let strikes=[],airQ=0,airT=0;
@@ -368,14 +368,14 @@ function addBox(r,crate){
   else{const l=label(2.2,1.1);l.put(r.coin?'코인':r.tnt?'폭탄':r.myst?'?':'+'+r.add);o.it.add(l);o.lab2=l;o.flat=true;const d=mk(sph,gunMs[1],0,0,-.25,o.it);d.scale.set(.75,.75,.2)}
   o.it.position.y=crate?3.9:2.5;g.add(o.it);scene.add(g);objs.push(o);
 }
-const tune=d=>Math.max(.75,Math.pow(n*WP[wl].r*WP[wl].d/d,TE1));
+const tune=d=>Math.max(.2,Math.pow(n*WP[wl].r*WP[wl].d/d,TE1));
 // 게이트 시작 숫자: 총알 1발이 +1이므로, 사거리에 들어올 때의 연사량에 맞춰 정한다(연사 강화는 덤)
 function setGate(o){
   o.set=true;if(o.mul)return;const b=Math.min(shown(),12)*WP[wl].r,g=Math.max(2,n*.25);
   o.v=Math.round(o.k==='good'?g-b*G1:o.k==='red'?-1-b*(G1+G2)/2:o.k==='bad'?-3-b*G2:o.k==='mini1'?1-Math.floor(b*G3*2.5):1-Math.floor(b*G3*.53));paint(o);
 }
 function spawn(r){
-  const u=tune(r.dps);
+  const u=tune(r.dps),cf=clamp(Math.sqrt(u),.35,1);
   if(r.k==='gate'){addGate(r.side*2.5,r.a.v,r.a.mul,r.a.v<0?'red':'good');addGate(-r.side*2.5,r.b.v,r.b.mul,r.b.v>0?'good':'bad')}
   else if(r.k==='mini')addGate(r.x,1,0,r.first?'mini1':'mini',true);
   else if(r.k==='barrel')r.L.forEach(b=>addBox({...b,hp:b.hp*u}));
@@ -385,7 +385,7 @@ function spawn(r){
   else if(r.k==='saw')addSaw(r);
   else if(r.k==='wall')addWall();
   else if(r.k==='air'){airQ=r.q;airT=.2;say('공습이다! 원을 피해요')}
-  else for(let i=0;i<r.c;i++)addFoe(r.x+rnd(-r.w,r.w),FAR-rnd(0,3+r.c*.09),r.hp*u,r.ty);
+  else for(let i=0,c=Math.max(1,Math.round(r.c*cf));i<c;i++)addFoe(r.x+rnd(-r.w,r.w),FAR-rnd(0,3+r.c*.09),Math.max(1,r.hp*u/cf),r.ty);
 }
 function addSlide(r){addGate(0,1,0,r.bad?'bad':'good',true);const o=objs[objs.length-1];o.w=3.4;o.ph=r.ph;o.spd=.9;o.mv=3.1}
 function addSaw(r){
@@ -474,7 +474,7 @@ function bossStep(dt){
   else if(b.st==='land'){if(b.t<=0){b.st='back';b.t=.7;b.fx=b.x}}
   else if(b.st==='back'){const k=clamp(1-b.t/.7,0,1);b.z=-18*k;b.y=Math.sin(k*Math.PI)*4;if(b.t<=0){b.z=-18;b.y=0;b.st='idle';b.t=b.rage&&b.c%2?.25:1.1/sp}}
   if(b.hp<=0){burst(b.x,3,b.z,'#ffd23c',70,11);shake=.8;S.boom();boss=null;warn.visible=lane.visible=false;strikes.forEach(q=>q.m.on=q.m.w.visible=q.m.b.visible=false);strikes=[];en.forEach(e=>killFoe(e));$('boss').style.display='none';
-    if(endless&&mode==='play'){stage++;setTheme(stage-1);const g=genStage(stage,Math.min(n,300),wl);rows=g.rows;rows.sort((a,b)=>a.at-b.at);rows.forEach(r=>r.at+=dist);base=dist;bossAt=g.bossAt+dist;reset.hp=g.bossHp;reset.dps=g.bossDps;phase='run';objs.forEach(rm);objs=[];say(stage+'구역 · '+FEAT[(stage-1)%FEAT.length].n,1800);S.win();hud()}else finish(true)}
+    if(endless&&mode==='play'){stage++;setTheme(stage-1);const g=genStage(stage,Math.min(n,300),wl);rows=g.rows;rows.sort((a,b)=>a.at-b.at);rows.forEach(r=>r.at+=dist);base=dist;bossAt=g.bossAt+dist;reset.hp=g.bossHp;reset.dps=g.bossDps;phase='run';objs.forEach(rm);objs=[];gain(20);say(stage+'구역 · '+FEAT[(stage-1)%FEAT.length].n,1800);S.win();hud()}else finish(true)}
 }
 function killFoe(e){if(e.dead)return;e.dead=true;kills++;if(dead.length<70)dead.push({x:e.x,y:.2,z:e.z,vx:rnd(-3,3),vy:rnd(4,8),vz:rnd(-7,-2),r:0,t:.7,who:0,ty:e.ty,s:e.s});if(e.ty===3){burst(e.x,2,e.z,'#c07cff',24,8);shake=Math.max(shake,.25);S.brk()}}
 
