@@ -158,7 +158,7 @@ const AREAS=[
   m:[['해골 광부','skel',{c:'#e8e2cf',d:'#a79f8a'},'nq'],['수정 골렘','golem',{c:'#8a7f8e',d:'#5a5162',g:'#6fe0e8'},'s']],b:['철가면 골렘','golem',{c:'#b0793e',d:'#6d4522',g:'#ffd34a',crown:1},'sdsq']},
  {n:'설원의 신사',rec:9,sky:['#486a9c','#c4e2ee'],far:'#8db8d4',near:'#6a98bd',gr:'#d5e9f0',deco:'ice',
   m:[['눈보라 원령','ghost',{c:'#e6f4fb',d:'#9cc2dc'},'sq'],['서리 늑대','wolf',{c:'#cfe6f5',d:'#7ba6c8'},'dq']],b:['빙하 거인','golem',{c:'#a5d3ea',d:'#5b93b9',g:'#ffffff',beard:1},'sdtq']},
- {n:'불타는 성',rec:12,sky:['#2c1218','#a83a22'],far:'#54202a',near:'#351319',gr:'#22100f',deco:'lava',
+ {n:'조여사 대마왕',rec:12,sky:['#2c1218','#a83a22'],far:'#54202a',near:'#351319',gr:'#22100f',deco:'lava',
   m:[['불도깨비','imp',{c:'#ec5b3a',d:'#a02c26'},'qd'],['용암 골렘','golem',{c:'#4b3a3c',d:'#2b2024',g:'#ff7a2a'},'sn']],b:['화염룡','dragon',{c:'#d8402f',d:'#8a1f26'},'dsqt']},
  {n:'귀왕의 성',rec:15,sky:['#17122e','#5a2a5e'],far:'#2c1f49',near:'#1c1433',gr:'#130d22',deco:'castle',
   m:[['그림자 무사','knight',{c:'#4a4a70',d:'#272744'},'nqs'],['외눈 요괴','eye',{c:'#e8dff0',d:'#a55ac8'},'qt']],b:['귀왕','demon',{c:'#6b2a78',d:'#331442'},'tsqdns']},
@@ -497,7 +497,7 @@ const isAdm=()=>!!window.CL?.s.user&&window.CL.s.user.uid===ADM;
 const swAtk0=n=>Math.round(10*Math.pow(1.38,n));
 const TYPES={straight:'곧은 칼',thin:'가는 칼',curve:'크게 휜 칼',great:'노다치(큰 칼)',saw:'톱날',wave:'물결',bolt:'번개',fork:'갈라진 끝',crystal:'각진 날',leaf:'꽃잎 날',chip:'이 빠진 날',final:'전설의 칼'};
 const KINDS={slime:'슬라임',mush:'버섯',bat:'박쥐',wolf:'늑대',treant:'나무',skel:'해골',golem:'골렘',ghost:'유령',imp:'도깨비',dragon:'용',knight:'무사',eye:'눈알',demon:'귀왕'};
-const BGS={hill:'벚꽃 들판',tree:'대숲',cave:'광산',ice:'눈 신사',lava:'불타는 성',castle:'귀왕의 성',abyss:'황천'};
+const BGS={hill:'벚꽃 들판',tree:'대숲',cave:'광산',ice:'눈 신사',lava:'조여사 대마왕',castle:'귀왕의 성',abyss:'황천'};
 const PATS={n:'보통',q:'빠름',s:'느림',d:'2연타',t:'3연타'};
 // 불러온 코드도 여기를 거치므로 이름에 태그가 섞이거나 값이 튀지 않습니다
 const cl=(s,m=14,d='이름 없음')=>String(s??'').replace(/[<>&"'`\\]/g,'').trim().slice(0,m)||d;
