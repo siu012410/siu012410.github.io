@@ -799,8 +799,8 @@ const ikP=V(),ikE=V(),ikQ=new T3.Quaternion(),ikB=new T3.Quaternion(),ikU=new T3
 /* 어깨에서 b 기준 위치 p까지 두 마디로 뻗기 */
 function reach(L,p){const a=.23,c=.235;ikP.copy(p).sub(L.position);const d=clamp(ikP.length(),.12,a+c-.003),co=clamp((d*d-a*a-c*c)/(2*a*c),-1,1),th=Math.acos(co);ikE.set(0,-a-c*co,c*Math.sin(th)).normalize();L.f.rotation.set(-th,0,0);L.quaternion.setFromUnitVectors(ikE,ikP.normalize())}
 /* 자세값: 손 위치 x y z, 칼 방향(좌우·위아래·비틀기), 몸 숙임, 몸 돌림, 낮춤. 칼 방향 PI=뒤, 2PI=앞 */
-const PS={idle:[-.33,.42,.3,PI+.12,.1,.25,1.2,-.12,.35],run:[-.17,.6,.2,PI+.32,-.32,.2,.66,-.1,.07],wind:[-.33,.38,.2,PI+.02,.02,.3,1.27,-.3,.38],cut:[.02,.84,.56,TAU+.25,-.28,.7,.46,.5,.17],block:[-.06,.76,.42,TAU-.75,-1.15,0,.3,.1,.13],stand:[-.12,.75,.25,PI+.3,.3,.2,.1,0,0]};
-const hT=V(),hQ=new T3.Quaternion();
+const PS={idle:[-.21,.68,.36,PI+.4,-.02,.25,.6,-.42,.12],run:[-.19,.66,.27,PI+.36,-.25,.2,.55,-.35,.06],wind:[-.22,.6,.28,PI+.36,.02,.3,.8,-.55,.18],cut:[.02,.86,.54,TAU+.25,-.28,.7,.46,.3,.14],block:[-.04,.68,.5,TAU-.7,-.8,0,.08,.1,.09],stand:[-.12,.75,.25,PI+.3,.3,.2,.1,-.2,0]};
+const hT=V(),hQ=new T3.Quaternion(),gR=V(),gS=V(),gO=V(),gM=new T3.Matrix4(),GRIP=.13;
 function poseHero(H3,h,dt,dead){
  const {g,b,hd,legs,arms,cape,tail,sh}=H3,a=h.atk>0?1-h.atk/.28:-1,pr=h.parry>0,run=h.run;let P0=run?PS.run:PS.idle,rate=13;
  if(dead)P0=PS.stand;
@@ -809,12 +809,12 @@ function poseHero(H3,h,dt,dead){
  const c=H3.c||(H3.c=P0.slice()),k=1-Math.exp(-dt*rate);for(let i=0;i<9;i++)c[i]=lerp(c[i],P0[i],k);
  const bob=run?Math.abs(Math.sin(T*11))*.045:Math.sin(T*3)*.006,hip=.8-c[8]+bob;
  b.position.y=hip;b.rotation.set(c[6],c[7],0);b.updateMatrix();
- // 오른손과 칼
- reach(arms[0],hT.set(c[0],c[1]+bob,c[2]).applyMatrix4(b.matrix.clone().invert()));
- hQ.setFromEuler(ikU.set(c[4],c[3],c[5]));ikB.copy(b.quaternion).multiply(arms[0].quaternion).multiply(arms[0].f.quaternion).invert();arms[0].h.quaternion.copy(ikB.multiply(hQ));
- // 왼손은 칼자루 끝
- reach(arms[1],hT.set(0,0,-.15).applyQuaternion(hQ).add(ikE.set(c[0],c[1]+bob,c[2])).applyMatrix4(b.matrix.clone().invert()));arms[1].h.quaternion.identity();
- const w=clamp(c[8]/.35,0,1.1);legs.forEach((l,i)=>{const q=Math.sin(T*11+(i?PI:0));l.position.y=hip;l.rotation.z=run?0:(i?1:-1)*.05;if(run){l.rotation.x=q*.8-.12;l.k.rotation.x=.2+Math.max(0,-Math.cos(T*11+(i?PI:0)))*1.05;return}const z=i?-.62*w:.2*w,d=Math.min(Math.hypot(hip,z),.779);l.rotation.x=-Math.atan2(z,hip)-Math.acos(clamp((.1369+d*d-.1681)/(.74*d),-1,1));l.k.rotation.x=PI-Math.acos(clamp((.305-d*d)/.3034,-1,1))});
+ // 칼 방향을 정하고, 왼손이 칼자루에 닿을 때까지 칼을 몸 쪽으로 당김
+ hQ.setFromEuler(ikU.set(c[4],c[3],c[5]));gM.copy(b.matrix).invert();gR.set(c[0],c[1]+bob,c[2]);gS.copy(arms[1].position).applyMatrix4(b.matrix);gO.set(0,0,-GRIP).applyQuaternion(hQ);
+ hT.copy(gR).add(gO).sub(gS);const ov=hT.length()-.45;if(ov>0)gR.addScaledVector(hT.normalize(),-ov);
+ reach(arms[0],hT.copy(gR).applyMatrix4(gM));reach(arms[1],hT.copy(gR).add(gO).applyMatrix4(gM));
+ for(const L of arms){ikB.copy(b.quaternion).multiply(L.quaternion).multiply(L.f.quaternion).invert();L.h.quaternion.copy(ikB.multiply(hQ))}
+ const w=clamp(c[8]/.24,0,1.1);legs.forEach((l,i)=>{const q=Math.sin(T*11+(i?PI:0));l.position.y=hip;l.rotation.z=run?0:(i?1:-1)*.05;if(run){l.rotation.x=q*.8-.12;l.k.rotation.x=.2+Math.max(0,-Math.cos(T*11+(i?PI:0)))*1.05;return}const z=i?-.62*w:.2*w,d=Math.min(Math.hypot(hip,z),.779);l.rotation.x=-Math.atan2(z,hip)-Math.acos(clamp((.1369+d*d-.1681)/(.74*d),-1,1));l.k.rotation.x=PI-Math.acos(clamp((.305-d*d)/.3034,-1,1))});
  hd.rotation.set(-c[6]*.78,-c[7]*.7+.08,0);
  const P=cape.geometry.attributes.position,o=cape.o,wv=run?.16:-.02;for(let i=0;i<P.count;i++){const y=o[i*3+1],q=-y/.8;P.array[i*3]=o[i*3]*(1+q*.3);P.array[i*3+2]=-q*wv-q*q*.08+Math.cos(o[i*3]*62)*.018*q+Math.sin(T*(run?11:3)+q*4+o[i*3]*5)*.04*q}P.needsUpdate=true;cape.geometry.computeVertexNormals();tail.rotation.x=Math.sin(T*5)*.1+(run?.3:-.25);tail.rotation.y=Math.sin(T*2.3)*.12;
  sh.material.uniforms.a.value=lerp(sh.material.uniforms.a.value,pr?1:0,1-Math.exp(-dt*20));sh.scale.setScalar(.85+.15*sh.material.uniforms.a.value);
